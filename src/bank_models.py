@@ -6,7 +6,7 @@ from account_models import (
                             InvestmentAccount,
                             )
 from exceptions import InvalidOperationError
-from utils import logger, numeric_value_validation, string_value_validation, ALLOWED_CLIENT_STATUS_LIST, ALLOWED_ACCOUNT_ATTRIBUTES
+from utils import logger, numeric_value_validation, positive_value_validation, string_value_validation, ALLOWED_CLIENT_STATUS_LIST, ALLOWED_ACCOUNT_ATTRIBUTES
 
 
 class Client:
@@ -50,6 +50,7 @@ class Client:
             raise InvalidOperationError("full_name must be a non-empty string.")
 
         numeric_value_validation(self.age, "age")
+        positive_value_validation(self.age, "age")
 
         if self.age < 18:
             logger.error(f"Client age restriction failed: client_id={self.client_id}, age={self.age}")

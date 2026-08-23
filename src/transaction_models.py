@@ -10,6 +10,7 @@ from utils import (
                     logger,
                     generate_id,
                     numeric_value_validation,
+                    positive_value_validation,
                     string_value_validation,
                     ALLOWED_TRANSACTION_TYPE_LIST,
                     ALLOWED_TRANSACTION_STATUS_LIST,
@@ -77,7 +78,9 @@ class Transaction:
         string_value_validation(self.transaction_type, ALLOWED_TRANSACTION_TYPE_LIST, "transaction_type")
         string_value_validation(self.transaction_status, ALLOWED_TRANSACTION_STATUS_LIST, "transaction_status")
         numeric_value_validation(self.amount, "amount")
+        positive_value_validation(self.amount, "amount")
         numeric_value_validation(self.commission, "commission")
+        positive_value_validation(self.amount, "amount")
 
         if self.from_account is not None and not isinstance(self.from_account, BankAccount):
             logger.error(f"Invalid from_account type: {type(self.from_account).__name__}")

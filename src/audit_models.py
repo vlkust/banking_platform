@@ -7,6 +7,7 @@ from bank_models import Bank
 from utils import (
                     logger,
                     numeric_value_validation,
+                    positive_value_validation,
                     string_value_validation,
                     ALLOWED_AUDIT_LEVEL_LIST,
                     ALLOWED_RISK_LEVEL_LIST,
@@ -165,14 +166,10 @@ class RiskAnalyzer:
         self.transaction_history = []
         self.client_risk_profiles = {}
 
-        numeric_value_validation(
-            self.large_amount_limit,
-            "large_amount_limit",
-        )
-        numeric_value_validation(
-            self.frequent_operation_limit,
-            "frequent_operation_limit",
-        )
+        numeric_value_validation(self.large_amount_limit, "large_amount_limit")
+        positive_value_validation(self.large_amount_limit, "large_amount_limit")
+        numeric_value_validation(self.frequent_operation_limit,"frequent_operation_limit")
+        positive_value_validation(self.frequent_operation_limit,"frequent_operation_limit")
 
         logger.info(
             f"RiskAnalyzer created: large_amount_limit={self.large_amount_limit}, "

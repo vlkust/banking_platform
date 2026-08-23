@@ -5,7 +5,7 @@ from exceptions import InvalidOperationError
 
 
 ALLOWED_STATUS_LIST = ["active", "frozen", "closed"]
-ALLOWED_CURRENCY_LIST = ["RUB", "USD", "EUR", "KZT", "CNY"]
+ALLOWED_CURRENCY_LIST = ["RUB", "USD", "EUR", "CNY"]
 ALLOWED_PORTFOLIO_ASSETS_LIST = ["stocks", "bonds", "etf"]
 ALLOWED_CLIENT_STATUS_LIST = ["active", "blocked"]
 ALLOWED_ACCOUNT_ATTRIBUTES = ["account_id", "owner", "status", "balance", "currency"]
@@ -20,6 +20,7 @@ DEFAULT_EXCHANGE_RATES = {
         "RUB": 1.0,
         "USD": 90.0,
         "EUR": 100.0,
+        "CNY": 12.0,
     }
 
 
@@ -56,12 +57,21 @@ def numeric_value_validation(value: float, value_name: str) -> None:
         value: any numeric value.
 
     Raises:
-        InvalidOperationError: If value is not numeric or is not positive.
+        InvalidOperationError: If value is not numeric.
     """
     if not isinstance(value, (int, float)):
         logger.error(f"Invalid {value_name} type: {type(value).__name__}")
         raise InvalidOperationError(f"{value_name} must be a number.")
-    
+
+def positive_value_validation(value: float, value_name: str) -> None:
+    """Validate a numeric value.
+
+    Args:
+        value: any numeric value.
+
+    Raises:
+        InvalidOperationError: If value is not positive.
+    """    
     if value < 0:
         logger.error(f"Non-positive {value_name} attempted: {value}")
         raise InvalidOperationError(f"{value_name} must be equal to or greater than zero.")

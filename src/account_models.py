@@ -5,6 +5,7 @@ from utils import (
                 logger, 
                 generate_id,
                 numeric_value_validation, 
+                positive_value_validation,
                 string_value_validation, 
                 ALLOWED_STATUS_LIST, 
                 ALLOWED_CURRENCY_LIST, 
@@ -103,6 +104,7 @@ class BankAccount(AbstractAccount):
         self.currency = currency
 
         numeric_value_validation(self.balance, "balance")
+        positive_value_validation(self.balance, "balance")
         string_value_validation(self.status, ALLOWED_STATUS_LIST, "status")
         string_value_validation(self.currency, ALLOWED_CURRENCY_LIST, "currency")
 
@@ -152,6 +154,7 @@ class BankAccount(AbstractAccount):
             InvalidOperationError: If amount is invalid.
         """
         numeric_value_validation(amount, "amount")
+        positive_value_validation(amount, "amount")
 
         self._check_account_status()
         self.balance += amount
@@ -164,6 +167,7 @@ class BankAccount(AbstractAccount):
             amount: Amount to withdraw.
         """
         numeric_value_validation(amount, "amount")
+        positive_value_validation(amount, "amount")
 
         self._check_account_status()
         self._is_balance_sufficient(amount)
@@ -228,7 +232,9 @@ class SavingsAccount(BankAccount):
         self.monthly_interest_rate = monthly_interest_rate
 
         numeric_value_validation(self.min_balance, "min_balance")
+        positive_value_validation(self.min_balance, "min_balance")
         numeric_value_validation(self.monthly_interest_rate, "monthly_interest_rate")
+        positive_value_validation(self.monthly_interest_rate, "monthly_interest_rate")
 
         logger.info(
             f"SavingsAccount created: id={self.account_id}, min_balance={self.min_balance}, "
@@ -262,7 +268,10 @@ class SavingsAccount(BankAccount):
             amount: Amount to withdraw.
         """
         numeric_value_validation(self.min_balance, "min_balance")
+        positive_value_validation(self.min_balance, "min_balance")
         numeric_value_validation(amount, "amount")
+        positive_value_validation(amount, "amount")
+        
 
         self._check_account_status()
         self._is_balance_sufficient(amount)
@@ -281,6 +290,7 @@ class SavingsAccount(BankAccount):
         """
         self._check_account_status()
         numeric_value_validation(self.monthly_interest_rate, "monthly_interest_rate")
+        positive_value_validation(self.monthly_interest_rate, "monthly_interest_rate")
 
         interest_amount = self.balance * (self.monthly_interest_rate / 100)
         self.balance += interest_amount
@@ -349,8 +359,11 @@ class PremiumAccount(BankAccount):
         self.fixed_commission = fixed_commission
 
         numeric_value_validation(self.overdraft_limit, "overdraft_limit")
+        positive_value_validation(self.overdraft_limit, "overdraft_limit")
         numeric_value_validation(self.withdrawal_limit, "withdrawal_limit")
+        positive_value_validation(self.withdrawal_limit, "withdrawal_limit")
         numeric_value_validation(self.fixed_commission, "fixed_commission")
+        positive_value_validation(self.fixed_commission, "fixed_commission")
 
         logger.info(
             f"PremiumAccount created: id={self.account_id}, overdraft_limit={self.overdraft_limit}, "
@@ -403,9 +416,13 @@ class PremiumAccount(BankAccount):
             amount: Amount to withdraw.
         """
         numeric_value_validation(self.overdraft_limit, "overdraft_limit")
+        positive_value_validation(self.overdraft_limit, "overdraft_limit")
         numeric_value_validation(self.withdrawal_limit, "withdrawal_limit")
+        positive_value_validation(self.withdrawal_limit, "withdrawal_limit")
         numeric_value_validation(self.fixed_commission, "fixed_commission")
+        positive_value_validation(self.fixed_commission, "fixed_commission")
         numeric_value_validation(amount, "amount")
+        positive_value_validation(amount, "amount")
 
         self._check_account_status()
         self._check_withdraw_limits(amount)
@@ -487,6 +504,7 @@ class InvestmentAccount(BankAccount):
         for asset_name, asset_value in portfolio.items():
             string_value_validation(asset_name, ALLOWED_PORTFOLIO_ASSETS_LIST, "portfolio." + asset_name)
             numeric_value_validation(asset_value, "portfolio." + asset_name)
+            positive_value_validation(asset_value, "portfolio." + asset_name)
 
     def withdraw(self, amount: float) -> None:
         """Withdraw funds from investment account.
@@ -498,6 +516,7 @@ class InvestmentAccount(BankAccount):
             InsufficientFundsError: If balance is insufficient.
         """
         numeric_value_validation(amount, "amount")
+        positive_value_validation(amount, "amount")
 
         self._check_account_status()
         self._is_balance_sufficient(amount)
