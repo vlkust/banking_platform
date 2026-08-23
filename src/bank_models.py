@@ -6,8 +6,16 @@ from account_models import (
                             InvestmentAccount,
                             )
 from exceptions import InvalidOperationError
-from utils import logger, numeric_value_validation, positive_value_validation, string_value_validation, ALLOWED_CLIENT_STATUS_LIST, ALLOWED_ACCOUNT_ATTRIBUTES, DEFAULT_EXCHANGE_RATES
-
+from utils import (
+    ALLOWED_ACCOUNT_ATTRIBUTES,
+    ALLOWED_CLIENT_STATUS_LIST,
+    DEFAULT_EXCHANGE_RATES,
+    convert_currency,
+    logger,
+    numeric_value_validation,
+    positive_value_validation,
+    string_value_validation,
+)
 
 class Client:
     def __init__(
@@ -113,11 +121,13 @@ class Bank:
         "InvestmentAccount": InvestmentAccount,
     }
 
-    def __init__(self):
-        """Initialize bank.
-        """
+    def __init__(self, exchange_rates: dict | None = None, base_currency: str = "RUB"):
+        """Initialize bank."""
         self.bank_clients = {}
         self.bank_accounts = {}
+
+        self.exchange_rates = exchange_rates or DEFAULT_EXCHANGE_RATES
+        self.base_currency = base_currency
 
         logger.info(f"Bank created.")
 
@@ -320,13 +330,32 @@ class Bank:
         logger.info(f"Accounts search completed: criteria={search_criteria}, count={len(search_result)}")
         return search_result
 
+    def _convert_currency(self, amount: float, from_currency: str, to_currency: str | None = None) -> float:
+        """Convert amount using bank exchange rates."""
+        target_currency = to_currency or self.base_currency
+        return convert_currency(
+            amount=amount,
+            from_currency=from_currency,
+            to_currency=target_currency,
+            exchange_rates=self.exchange_rates,
+        )
+
     def get_total_balance(self):
         """Calculate total bank balance.
 
         Returns:
             float: Total balance across all accounts.
         """
-        total_balance = sum(account.balance for account in self.bank_accounts.values())
+        total_balance = sum(
+            convert_currency(
+                amount=account.balance,
+                from_currency=getattr(account, "currency", self.base_currency),
+                to_currency=self.base_currency,
+                exchange_rates=self.exchange_rates,
+            )
+            for account in self.bank_accounts.values()
+        )
+
         logger.info(f"Total bank balance calculated: total_balance={total_balance}")
         return total_balance
 
@@ -343,13 +372,20 @@ class Bank:
             for account_id in client.account_ids:
                 account = self.bank_accounts.get(account_id)
                 if account is not None:
-                    client_total += account.balance
+                    account_currency = getattr(account, "currency", self.base_currency)
+                    client_total += convert_currency(
+                        amount=account.balance,
+                        from_currency=account_currency,
+                        to_currency=self.base_currency,
+                        exchange_rates=self.exchange_rates,
+                    )
 
             ranking.append(
                 {
                     "client_id": client.client_id,
                     "full_name": client.full_name,
                     "total_balance": client_total,
+                    "currency": self.base_currency,
                     "accounts_count": len(client.account_ids)
                 }
             )

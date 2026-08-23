@@ -99,3 +99,40 @@ def generate_id(id: str | None = None, id_name: str = "") -> str:
         id = uuid4().hex[:8].upper()
         logger.info(f"{id_name} generated: {id}")
     return id
+
+def convert_currency(amount: float, from_currency: str, to_currency: str, exchange_rates: dict | None = None) -> float:
+    """Convert amount between currencies using exchange rates mapping.
+
+    Args:
+        amount: Amount to convert.
+        from_currency: Source currency.
+        to_currency: Target currency.
+        exchange_rates: Optional custom exchange rates. Defaults to DEFAULT_EXCHANGE_RATES.
+
+    Returns:
+        float: Converted amount.
+
+    Raises:
+        InvalidOperationError: If source or target currency is not supported.
+    """
+    if not from_currency or not to_currency or from_currency == to_currency:
+        return amount
+
+    rates = exchange_rates or DEFAULT_EXCHANGE_RATES
+
+    if from_currency not in rates:
+        logger.error(f"Unsupported source currency: {from_currency}")
+        raise InvalidOperationError(f"Unsupported source currency: {from_currency}")
+
+    if to_currency not in rates:
+        logger.error(f"Unsupported target currency: {to_currency}")
+        raise InvalidOperationError(f"Unsupported target currency: {to_currency}")
+
+    amount_in_base = amount * rates[from_currency]
+    converted_amount = amount_in_base / rates[to_currency]
+
+    logger.info(
+        f"Currency converted: {amount} {from_currency} -> "
+        f"{converted_amount:.2f} {to_currency}"
+    )
+    return converted_amount

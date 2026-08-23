@@ -12,6 +12,7 @@ from utils import (
                     numeric_value_validation,
                     positive_value_validation,
                     string_value_validation,
+                    convert_currency,
                     ALLOWED_TRANSACTION_TYPE_LIST,
                     ALLOWED_TRANSACTION_STATUS_LIST,
                     DEFAULT_EXCHANGE_RATES
@@ -361,23 +362,13 @@ class TransactionProcessor:
         Returns:
             float: Converted amount.
         """
-        if from_currency not in self.exchange_rates:
-            raise InvalidOperationError(f"Unsupported source currency: {from_currency}")
-        
-        if to_currency not in self.exchange_rates:
-            raise InvalidOperationError(f"Unsupported target currency: {to_currency}")
-        
-        if from_currency == to_currency:
-            return amount
-
-        amount_in_rub = amount * self.exchange_rates[from_currency]
-        converted_amount = amount_in_rub / self.exchange_rates[to_currency]
-
-        logger.info(
-            f"Currency converted: {amount} {from_currency} -> "
-            f"{converted_amount:.2f} {to_currency}"
+        rates = getattr(self.bank, "exchange_rates", self.exchange_rates)
+        return convert_currency(
+            amount=amount,
+            from_currency=from_currency,
+            to_currency=to_currency,
+            exchange_rates=rates
         )
-        return converted_amount
 
     def process_transaction(self, transaction: Transaction) -> bool:
         """Process single transaction.
