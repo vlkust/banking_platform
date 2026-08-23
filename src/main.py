@@ -79,97 +79,139 @@ def create_demo_clients(bank: Bank) -> list[Client]:
 
 
 def create_demo_accounts(bank: Bank) -> list:
-    """Create two accounts for each demo client.
+    """Create two accounts of each type (BankAccount, SavingsAccount, PremiumAccount, InvestmentAccount).
+
 
     Args:
         bank: Bank object.
 
+
     Returns:
         list: Created accounts.
     """
-    account_parameters = [
-        (
-            "C001",
-            "Ivan Ivanov",
-            5000,
-            8000,
-            1000,
-            2.5,
-        ),
-        (
-            "C002",
-            "Anna Petrova",
-            7000,
-            9000,
-            1500,
-            3.0,
-        ),
-        (
-            "C003",
-            "Petr Sidorov",
-            6000,
-            10000,
-            2000,
-            2.0,
-        ),
-        (
-            "C004",
-            "Maria Smirnova",
-            7500,
-            11000,
-            2000,
-            2.2,
-        ),
-        (
-            "C005",
-            "Alex Volkov",
-            6500,
-            12000,
-            2500,
-            2.8,
-        ),
-    ]
-
     accounts = []
 
-    for (
-        client_id,
-        owner,
-        bank_balance,
-        savings_balance,
-        min_balance,
-        interest_rate,
-    ) in account_parameters:
-        bank_account = bank.open_account(
-            client_id,
-            "BankAccount",
-            owner=owner,
-            balance=bank_balance,
-            status="active",
-            currency="RUB",
-        )
 
-        savings_account = bank.open_account(
-            client_id,
-            "SavingsAccount",
-            owner=owner,
-            balance=savings_balance,
-            status="active",
-            currency="RUB",
-            min_balance=min_balance,
-            monthly_interest_rate=interest_rate,
-        )
+    # 1. BankAccount (2 счёта)
+    bank_account_1 = bank.open_account(
+        "C001",
+        "BankAccount",
+        owner="Ivan Ivanov",
+        balance=5000,
+        status="active",
+        currency="RUB",
+    )
 
-        accounts.extend(
-            [
-                bank_account,
-                savings_account,
-            ]
-        )
+
+    bank_account_2 = bank.open_account(
+        "C002",
+        "BankAccount",
+        owner="Anna Petrova",
+        balance=7000,
+        status="active",
+        currency="RUB",
+    )
+
+
+    # 2. SavingsAccount (2 счёта)
+    savings_account_1 = bank.open_account(
+        "C001",
+        "SavingsAccount",
+        owner="Ivan Ivanov",
+        balance=8000,
+        status="active",
+        currency="RUB",
+        min_balance=1000,
+        monthly_interest_rate=2.5,
+    )
+
+
+    savings_account_2 = bank.open_account(
+        "C002",
+        "SavingsAccount",
+        owner="Anna Petrova",
+        balance=9000,
+        status="active",
+        currency="RUB",
+        min_balance=1500,
+        monthly_interest_rate=3.0,
+    )
+
+
+    # 3. PremiumAccount (2 счёта)
+    premium_account_1 = bank.open_account(
+        "C003",
+        "PremiumAccount",
+        owner="Petr Sidorov",
+        balance=15000,
+        status="active",
+        currency="RUB",
+        overdraft_limit=5000,
+        withdrawal_limit=50000,
+        fixed_commission=50,
+    )
+
+
+    premium_account_2 = bank.open_account(
+        "C004",
+        "PremiumAccount",
+        owner="Maria Smirnova",
+        balance=20000,
+        status="active",
+        currency="RUB",
+        overdraft_limit=10000,
+        withdrawal_limit=70000,
+        fixed_commission=50,
+    )
+
+
+    # 4. InvestmentAccount (2 счёта)
+    investment_account_1 = bank.open_account(
+        "C003",
+        "InvestmentAccount",
+        owner="Petr Sidorov",
+        balance=10000,
+        status="active",
+        currency="RUB",
+        portfolio={
+            "stocks": 5000.0,
+            "bonds": 5000.0,
+        },
+    )
+
+
+    investment_account_2 = bank.open_account(
+        "C004",
+        "InvestmentAccount",
+        owner="Maria Smirnova",
+        balance=12000,
+        status="active",
+        currency="RUB",
+        portfolio={
+            "stocks": 7000.0,
+            "etf": 5000.0,
+        },
+    )
+
+
+    accounts.extend(
+        [
+            bank_account_1,
+            bank_account_2,
+            savings_account_1,
+            savings_account_2,
+            premium_account_1,
+            premium_account_2,
+            investment_account_1,
+            investment_account_2,
+        ]
+    )
+
 
     logger.info(
         f"Demo accounts created: count={len(accounts)}"
     )
+
 
     return accounts
 
@@ -265,7 +307,7 @@ def create_suspicious_transactions(
             transaction_type="transfer",
             amount=9000,
             currency="RUB",
-            from_account=accounts[2],
+            from_account=accounts[1],
             to_account=accounts[4],
             client_id="C002",
         ),
@@ -273,7 +315,7 @@ def create_suspicious_transactions(
             transaction_type="external_transfer",
             amount=13000,
             currency="RUB",
-            from_account=accounts[2],
+            from_account=accounts[1],
             to_account=accounts[6],
             client_id="C002",
         ),
@@ -290,40 +332,40 @@ def create_suspicious_transactions(
             amount=14000,
             currency="RUB",
             from_account=accounts[4],
-            to_account=accounts[8],
+            to_account=accounts[0],
             client_id="C003",
         ),
         Transaction(
             transaction_type="transfer",
             amount=9500,
             currency="RUB",
-            from_account=accounts[6],
-            to_account=accounts[8],
+            from_account=accounts[5],
+            to_account=accounts[0],
             client_id="C004",
         ),
         Transaction(
             transaction_type="external_transfer",
             amount=15000,
             currency="RUB",
-            from_account=accounts[6],
-            to_account=accounts[0],
+            from_account=accounts[5],
+            to_account=accounts[1],
             client_id="C004",
         ),
         Transaction(
             transaction_type="transfer",
             amount=8500,
             currency="RUB",
-            from_account=accounts[8],
-            to_account=accounts[0],
-            client_id="C005",
+            from_account=accounts[4],
+            to_account=accounts[1],
+            client_id="C003",
         ),
         Transaction(
             transaction_type="external_transfer",
             amount=16000,
             currency="RUB",
-            from_account=accounts[8],
-            to_account=accounts[2],
-            client_id="C005",
+            from_account=accounts[5],
+            to_account=accounts[4],
+            client_id="C004",
         ),
     ]
 
