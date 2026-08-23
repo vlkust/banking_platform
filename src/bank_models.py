@@ -6,7 +6,7 @@ from account_models import (
                             InvestmentAccount,
                             )
 from exceptions import InvalidOperationError
-from utils import logger, numeric_value_validation, positive_value_validation, string_value_validation, ALLOWED_CLIENT_STATUS_LIST, ALLOWED_ACCOUNT_ATTRIBUTES
+from utils import logger, numeric_value_validation, positive_value_validation, string_value_validation, ALLOWED_CLIENT_STATUS_LIST, ALLOWED_ACCOUNT_ATTRIBUTES, DEFAULT_EXCHANGE_RATES
 
 
 class Client:

@@ -330,6 +330,10 @@ class TransactionProcessor:
 
         Args:
             transaction: Transaction object.
+        
+        Returns:
+            float: Applied commission amount in source account currency.
+
         """
         commission = self._calculate_commission(transaction)
         if commission > 0 and transaction.from_account is not None:
@@ -343,6 +347,8 @@ class TransactionProcessor:
                 f"Commission applied: transaction={transaction.transaction_id}, "
                 f"amount={commission_in_acc_curr} {transaction.from_account.currency}"
             )
+            return commission_in_acc_curr
+        return 0.0
 
     def _convert_currency(self, amount: float, from_currency: str, to_currency: str) -> float:
         """Convert amount between currencies using bank rates.
@@ -443,9 +449,17 @@ class TransactionProcessor:
                     transaction.from_account.withdraw(withdraw_amount)
 
                     try:
+                        applied_commission = self._apply_commission(transaction)
+                    except Exception as commission_error:
+                        transaction.from_account.deposit(withdraw_amount)
+                        raise commission_error
+
+                    try:
                         transaction.to_account.deposit(deposit_amount)
                     except Exception as deposit_error:
                         transaction.from_account.deposit(withdraw_amount)
+                        if applied_commission > 0:
+                            transaction.from_account.deposit(applied_commission)
                         raise deposit_error
 
                     self._apply_commission(transaction)
